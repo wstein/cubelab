@@ -25,7 +25,8 @@ imports the setup only as a token. A wrong length, such as `R2` on a 5×5, or a
 character outside the token alphabet is an error and is not read as moves,
 facelets, or another state. A setup may also start with the label
 `orbit64v2:`. That label, and the option, are shared as the hash parameter
-`orbit64v2` instead of `alg`.
+`orbit64v2` instead of `alg`. An empty label is still shared as
+`orbit64v2=` and stays an error for the recipient.
 
 `src/State/Orbit64Codec.res` still holds the coordinate tables, the ranking,
 and the whole-cube frame normalization (`canonicaliseState`). It no longer

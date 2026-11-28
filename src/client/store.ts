@@ -215,9 +215,8 @@ export const writeHash = (state: AppState): string => {
   const labeled = orbit64V2Token(state.input);
   const asToken = state.forceOrbit64 || labeled !== null;
   const token = (labeled ?? state.input).slice(0, 20_000);
-  if (asToken) {
-    if (token !== "") params.set("orbit64v2", token);
-  } else if (state.input !== "") {
+  if (asToken) params.set("orbit64v2", token);
+  else if (state.input !== "") {
     params.set("alg", state.input);
   }
   if (state.moves !== "") params.set("moves", state.moves);

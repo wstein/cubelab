@@ -2402,10 +2402,12 @@ if (root) {
     const labeled = orbit64V2Token(inputValue);
     if (labeled === "") return {TAG: "Error", _0: invalidOrbit64Token};
     const compact = (labeled ?? inputValue).trim();
-    if (compact === "") {
-      return recognize(StateTypes.solved(size) as Result<CubeState>, "Solved default");
-    }
     const forceToken = forceOrbit64.checked || labeled !== null;
+    if (compact === "") {
+      return forceToken
+        ? {TAG: "Error", _0: invalidOrbit64Token}
+        : recognize(StateTypes.solved(size) as Result<CubeState>, "Solved default");
+    }
     const readOrbit = (force: boolean) =>
       readAmbiguousOrbit64(
         compact,

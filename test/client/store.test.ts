@@ -36,6 +36,11 @@ describe("application state store", () => {
     expect(labeled).toContain(`orbit64v2=${token}`);
     expect(readHash("#alg=R2").forceOrbit64).toBe(false);
     expect(readHash("#alg=R2").input).toBe("R2");
+    const emptyLabel = writeHash({...defaultAppState, input: "orbit64v2:"});
+    expect(emptyLabel).toBe("#orbit64v2=");
+    expect(readHash(emptyLabel)).toMatchObject({input: "", forceOrbit64: true});
+    expect(readHash("#orbit64v2=")).toMatchObject({input: "", forceOrbit64: true});
+    expect(writeHash(readHash("#orbit64v2="))).toBe("#orbit64v2=");
   });
 
   test("round-trips shareable settings and algorithms through the URL hash", () => {
