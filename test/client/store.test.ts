@@ -26,6 +26,18 @@ describe("application state store", () => {
     expect(seen).toEqual([4]);
   });
 
+  test("shares an Orbit64 V2 token as orbit64v2, not as alg", () => {
+    const token = "TMnmn7kfLHDZWoY7HKmgU1a0S-BcPffcGWOh2gDJ2w";
+    const forced = writeHash({...defaultAppState, size: 5, input: token, forceOrbit64: true});
+    expect(forced).toContain(`orbit64v2=${token}`);
+    expect(forced).not.toContain("alg=");
+    expect(readHash(forced)).toMatchObject({input: token, forceOrbit64: true, size: 5});
+    const labeled = writeHash({...defaultAppState, input: `orbit64v2:${token}`});
+    expect(labeled).toContain(`orbit64v2=${token}`);
+    expect(readHash("#alg=R2").forceOrbit64).toBe(false);
+    expect(readHash("#alg=R2").input).toBe("R2");
+  });
+
   test("round-trips shareable settings and algorithms through the URL hash", () => {
     const state = {
       ...defaultAppState,

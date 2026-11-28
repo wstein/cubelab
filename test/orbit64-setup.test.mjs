@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "vitest";
 
 import {evaluateAlgorithm} from "../src/client/playback.ts";
-import {readAmbiguousOrbit64} from "../src/client/orbit64Setup.ts";
+import {orbit64V2Token, readAmbiguousOrbit64} from "../src/client/orbit64Setup.ts";
 import * as FaceletCodec from "../src/State/FaceletCodec.res.mjs";
 import * as MoveExecutor from "../src/Move/MoveExecutor.res.mjs";
 import * as Orbit64State from "../src/State/Orbit64State.res.mjs";
@@ -54,6 +54,12 @@ test("a V2 token that is not a move stays a token in automatic mode", () => {
 
 test("a different length is left for the other readers", () => {
   assert.equal(readAmbiguousOrbit64("R2", "R2", 42, false, parseAlgorithm, decodeToken), null);
+});
+
+test("an orbit64v2 label is the token and a bare move is not", () => {
+  assert.equal(orbit64V2Token(`orbit64v2:${fiveToken}`), fiveToken);
+  assert.equal(orbit64V2Token("orbit64v2:"), "");
+  assert.equal(orbit64V2Token("R2"), null);
 });
 
 test("an explicit Orbit64 choice rejects R2 on a 5×5", () => {

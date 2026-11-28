@@ -23,7 +23,9 @@ when that text is a valid move list. `R` followed by 40 zeros and `2` is the
 move `R2` on a 5×5. The setup option "Read this setup as an Orbit64 token"
 imports the setup only as a token. A wrong length, such as `R2` on a 5×5, or a
 character outside the token alphabet is an error and is not read as moves,
-facelets, or another state.
+facelets, or another state. A setup may also start with the label
+`orbit64v2:`. That label, and the option, are shared as the hash parameter
+`orbit64v2` instead of `alg`.
 
 `src/State/Orbit64Codec.res` still holds the coordinate tables, the ranking,
 and the whole-cube frame normalization (`canonicaliseState`). It no longer

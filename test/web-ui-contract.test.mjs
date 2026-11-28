@@ -520,8 +520,10 @@ test("the Vanilla DOM client wires reachability-aware outputs", () => {
   assert.match(client, /Orbit64State\.encodeState\(state\)/);
   assert.match(client, /Orbit64State\.decodeState\(token\)/);
   assert.match(client, /readAmbiguousOrbit64\(/);
-  assert.match(client, /if \(forceOrbit64\.checked\) \{[\s\S]*looksLikeLargeCubeState/);
+  assert.match(client, /if \(forceToken\) \{[\s\S]*looksLikeLargeCubeState/);
   assert.match(page, /data-force-orbit64/);
+  assert.match(store, /params\.set\("orbit64v2", token\)/);
+  assert.match(client, /orbit64V2Token\(/);
   assert.doesNotMatch(client, /retiredV1|Orbit64 V1 is no longer supported/);
   assert.match(client, /const net = inputValue\.trimEnd\(\)/);
   assert.match(client, /card\.hidden =/);

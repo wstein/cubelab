@@ -4,6 +4,15 @@ type Tagged<T> = {TAG: "Ok"; _0: T} | {TAG: "Error"; _0: unknown};
 export const invalidOrbit64Token = "Invalid Orbit64 token for the selected cube size.";
 
 /**
+ * The token after an `orbit64v2:` label, or null when the text has no label.
+ * An empty string means the label is present and no token follows it.
+ */
+export const orbit64V2Token = (value: string): string | null => {
+  const match = /^orbit64v2:\s*([\s\S]*)$/i.exec(value.trim());
+  return match ? match[1].trim() : null;
+};
+
+/**
  * A setup whose length is a V2 color width.
  *
  * Automatic mode keeps the text when it is a valid algorithm, so a padded

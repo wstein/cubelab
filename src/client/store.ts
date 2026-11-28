@@ -1,4 +1,5 @@
 import type {CubeStyle} from "./cube-gl";
+import {orbit64V2Token} from "./orbit64Setup";
 
 export type SchemeName = "Western" | "Japanese" | "Custom";
 export type LowercaseMode = "Wide" | "InnerSlice";
@@ -32,6 +33,8 @@ export type AppState = {
   activeTab: ActiveTab;
   academyMethod: AcademyMethod;
   note: string;
+  /** The setup is an Orbit64 V2 token, shared as `#orbit64v2=` rather than `#alg=`. */
+  forceOrbit64: boolean;
 };
 
 export const defaultAppState: AppState = {
@@ -48,6 +51,7 @@ export const defaultAppState: AppState = {
   activeTab: "converter",
   academyMethod: "beginner",
   note: "",
+  forceOrbit64: false,
 };
 
 /** Astro's project-Pages base, normalized to "" locally or "/cubelab" in production. */
@@ -181,7 +185,9 @@ export const readHash = (hash: string): AppState => {
         : requestedMethod === "fullCfop" || requestedMethod === "cfop" || requestedTab === "cfop"
           ? "fullCfop"
           : "beginner";
-  const input = (params.get("alg") ?? "").slice(0, 20_000);
+  const orbit64v2 = params.get("orbit64v2");
+  const forceOrbit64 = orbit64v2 !== null;
+  const input = (forceOrbit64 ? orbit64v2 : params.get("alg") ?? "").slice(0, 20_000);
   const moves = (params.get("moves") ?? "").slice(0, 20_000);
   const note = (params.get("note") ?? "").slice(0, 200);
   return {
@@ -198,6 +204,7 @@ export const readHash = (hash: string): AppState => {
     activeTab,
     academyMethod,
     note,
+    forceOrbit64,
   };
 };
 
@@ -205,7 +212,14 @@ export const writeHash = (state: AppState): string => {
   const params = new URLSearchParams();
   const note = state.note.slice(0, 200);
   if (state.size !== defaultAppState.size) params.set("size", String(state.size));
-  if (state.input !== "") params.set("alg", state.input);
+  const labeled = orbit64V2Token(state.input);
+  const asToken = state.forceOrbit64 || labeled !== null;
+  const token = (labeled ?? state.input).slice(0, 20_000);
+  if (asToken) {
+    if (token !== "") params.set("orbit64v2", token);
+  } else if (state.input !== "") {
+    params.set("alg", state.input);
+  }
   if (state.moves !== "") params.set("moves", state.moves);
   if (note !== "") params.set("note", note);
   if (state.scheme !== "Western") params.set("scheme", state.scheme);
