@@ -44,6 +44,7 @@ import {looksLikeAcubeState, parseAcubeState} from "./acube-state";
 import {countAcubeCompletions, materializeAcubeConstraint, parseAcubeConstraint, renderAcubeState} from "./acube-engine";
 import {looksLikeSseState, parseSseState, renderSseState} from "./sse-state";
 import {dialectForAlgorithmInput} from "./notation-dialect";
+import {readAmbiguousOrbit64} from "./orbit64Setup";
 import {looksLikeLargeCubeState, parseLargeCubeState, renderLargeCubeState} from "./large-cube-state";
 import {looksLikeJaapCycleState, parseJaapCycleState, renderJaapCycleState} from "./jaap-cycle-state";
 import {
@@ -279,6 +280,7 @@ if (root) {
   renderPlayerPresentation();
   renderViewportMaximize();
   const input = root.querySelector<HTMLTextAreaElement>("[data-input]")!;
+  const forceOrbit64 = root.querySelector<HTMLInputElement>("[data-force-orbit64]")!;
   const movesInput = root.querySelector<HTMLTextAreaElement>("[data-moves-input]")!;
   const manualStateOpen = root.querySelector<HTMLButtonElement>("[data-manual-state-open]")!;
   const manualStateDialog = root.querySelector<HTMLDialogElement>("[data-manual-state-dialog]")!;
@@ -2440,13 +2442,20 @@ if (root) {
         : " · marked-centre orientation omitted";
       return {TAG: "Ok", _0: {state: sse._0.state, label: `SSE cubie state${suffix}`}};
     }
-    const tokenText = /^[A-Za-z0-9_-]+$/.test(compact);
-    if (tokenText && Orbit64State.widths[size] === compact.length) {
-      const orbit = Orbit64State.decodeState(compact) as Result<CubeState, unknown>;
-      return orbit.TAG === "Ok"
-        ? {TAG: "Ok", _0: {state: orbit._0, label: "Orbit64"}}
-        : {TAG: "Error", _0: Orbit64State.describeError(orbit._0)};
-    }
+    const orbitChoice = readAmbiguousOrbit64(
+      compact,
+      inputValue,
+      Orbit64State.widths[size],
+      forceOrbit64.checked,
+      parseAlgorithm,
+      (token) => {
+        const orbit = Orbit64State.decodeState(token) as Result<CubeState, unknown>;
+        return orbit.TAG === "Ok"
+          ? {TAG: "Ok", _0: {state: orbit._0, label: "Orbit64"}}
+          : {TAG: "Error", _0: Orbit64State.describeError(orbit._0)};
+      },
+    );
+    if (orbitChoice !== null) return orbitChoice;
     if (inputValue.includes("\n")) {
       const net = inputValue.trimEnd();
       const faceNet = NetCodec.parse(size, net) as Result<CubeState>;
@@ -6621,6 +6630,9 @@ if (root) {
   });
   noteInput.addEventListener("input", () => {
     store.patch({note: noteInput.value});
+  });
+  forceOrbit64.addEventListener("change", () => {
+    scheduleUpdate();
   });
   input.addEventListener("input", () => {
     smartCubeCoachingFrameActive = false;

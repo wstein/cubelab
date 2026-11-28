@@ -18,6 +18,11 @@ rejected. Sizes 2, 3 and 4 keep the same framed strings as the old format, so
 those published tokens still round-trip. The solved 5×5 framed token is 42
 characters and is not a run of `A`.
 
+In the converter, a setup whose length is a V2 width is read as an algorithm
+when that text is a valid move list. `R` followed by 40 zeros and `2` is the
+move `R2` on a 5×5. The setup option "Read this setup as an Orbit64 token"
+imports the same letters as a token.
+
 `src/State/Orbit64Codec.res` still holds the coordinate tables, the ranking,
 and the whole-cube frame normalization (`canonicaliseState`). It no longer
 reads or writes a token.
