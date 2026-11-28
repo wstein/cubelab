@@ -17,17 +17,6 @@ function framedColor(n) {
   });
 }
 
-function inAlphabet(token) {
-  let bad = false;
-  for (let i = 0, i_finish = token.length; i < i_finish; ++i) {
-    let ch = token.slice(i, i + 1 | 0);
-    if (Orbit64Codec.alphabet.indexOf(ch) < 0) {
-      bad = true;
-    }
-  }
-  return !bad;
-}
-
 function encodeState(state) {
   if (!Orbit64Codec.isCubeState(state)) {
     return Orbit64Codec.fail("InvalidState", "Orbit64 state input must contain six facelet arrays.");
@@ -49,20 +38,8 @@ function encodeState(state) {
   }
 }
 
-function class00(token) {
-  let first = token.slice(0, 1);
-  if (first >= "A") {
-    return first <= "P";
-  } else {
-    return false;
-  }
-}
-
 function decodeState(input) {
   let token = input.trim();
-  if (token.length === 43 && class00(token) && inAlphabet(token)) {
-    return Orbit64Codec.fail("RetiredV1", "Orbit64 V1 is no longer supported");
-  }
   let error = Orbit64V2Facelets.decode(token);
   if (error.TAG !== "Ok") {
     return {
@@ -92,9 +69,7 @@ export {
   widths,
   describeError,
   framedColor,
-  inAlphabet,
   encodeState,
-  class00,
   decodeState,
 }
 /* Orbit64V2 Not a pure module */
