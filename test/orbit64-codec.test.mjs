@@ -10,18 +10,6 @@ import {normative3x3Tokens, publishedStateVectors, solved3x3FrameTokens} from ".
 
 test("decodes the published vectors that are also V2 framed tokens", () => {
   for (const [size, token, spaced] of publishedStateVectors) {
-    if (token.length === 43) {
-      const retired = Orbit64State.decodeState(token);
-      assert.equal(retired.TAG, "Error");
-      assert.equal(retired._0.message, "Orbit64 V1 is no longer supported");
-      const parsed = FaceletCodec.parse(size, spaced);
-      assert.equal(parsed.TAG, "Ok");
-      const encoded = Orbit64State.encodeState(parsed._0);
-      assert.equal(encoded.TAG, "Ok");
-      assert.equal(encoded._0.length, 42);
-      assert.notEqual(encoded._0, token);
-      continue;
-    }
     const decoded = Orbit64State.decodeState(token);
     assert.equal(decoded.TAG, "Ok", decoded.TAG === "Error" ? decoded._0.message : "");
     assert.equal(decoded._0.size, size);
@@ -70,17 +58,14 @@ test("encodes every published odd-cube frame rank independently", () => {
   }
 });
 
-test("rejects a retired V1 token and unknown widths", () => {
+test("rejects a token that is not a V2 color entry", () => {
   assert.equal(Orbit64State.decodeState("Q".repeat(12)).TAG, "Error");
   assert.match(Orbit64State.decodeState("Q".repeat(12))._0.message, /known V2/);
   assert.equal(Orbit64State.decodeState("AAAAAA").TAG, "Error");
   assert.match(Orbit64State.decodeState("AAAAAAAAAAA=")._0.message, /Base64URL/);
-  assert.equal(Orbit64State.decodeState("A".repeat(43))._0.message, "Orbit64 V1 is no longer supported");
-  assert.equal(Orbit64State.decodeState("P" + "A".repeat(42))._0.message, "Orbit64 V1 is no longer supported");
-  const padded = "R" + "0".repeat(41) + "2";
-  assert.equal(padded.length, 43);
-  assert.notEqual(Orbit64State.decodeState(padded)._0.message, "Orbit64 V1 is no longer supported");
-  assert.notEqual(Orbit64State.decodeState("Q" + "A".repeat(42))._0.message, "Orbit64 V1 is no longer supported");
+  const notV2 = Orbit64State.decodeState("A".repeat(43));
+  assert.equal(notV2.TAG, "Error");
+  assert.doesNotMatch(notV2._0.message, /V1/);
 });
 
 test("returns defined errors for malformed state callers", () => {

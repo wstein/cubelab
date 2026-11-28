@@ -13,12 +13,10 @@ adapter call it.
 | 4×4×4 | 27 |
 | 5×5×5 | 42 |
 
-A 43-character class-00 token, the retired V1 5×5, is refused with
-"Orbit64 V1 is no longer supported". Class 00 starts with `A` through `P`.
-`R` followed by 41 zeros and `2` is the move `R2`, not that token. Sizes 2,
-3 and 4 keep the same framed strings as that old format, so those published
-tokens still round-trip. The solved 5×5 framed token is 42 characters and is
-not a run of `A`.
+Only a V2 color token is accepted. A string that does not decode as one is
+rejected. Sizes 2, 3 and 4 keep the same framed strings as the old format, so
+those published tokens still round-trip. The solved 5×5 framed token is 42
+characters and is not a run of `A`.
 
 `src/State/Orbit64Codec.res` still holds the coordinate tables, the ranking,
 and the whole-cube frame normalization (`canonicaliseState`). It no longer
@@ -33,8 +31,8 @@ reference tokens, and against the same 5×5 cubes written as framed V2 tokens.
 `src/State/Orbit64V2.res` is the coordinates codec: a 54-entry registry,
 `encode(entryId, cube)` and `decode(token)`. The studio token path uses the
 facelet bridge on top of it, color entries only, n = 2 through 5. A framed
-color token for n = 2, 3, 4, 6 or 7 is the same string as the old class-00
-token; a 43-character 5×5 token is rejected.
+color token for n = 2, 3, 4, 6 or 7 is the same string as the old format.
+A 5×5 framed color token is 42 characters. Any other length is rejected.
 
 `src/State/Orbit64V2Facelets.res` is the facelet bridge of both models
 for every n = 2..15, the port of flix-orbit64's `Orbit64.V2.Facelets`:

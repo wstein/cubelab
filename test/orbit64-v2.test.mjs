@@ -152,10 +152,10 @@ describe("Orbit64 V2 reads V1 state tokens", () => {
     }
   });
 
-  test("rejects the 43-character V1 5x5 token", () => {
+  test("rejects a string that is not a V2 token", () => {
     const five = publishedStateVectors.find(([size]) => size === 5)[1];
-    assert.equal(five.length, 43);
-    assert.equal(Orbit64V2.decode(five).TAG, "Error");
+    assert.equal(five.length, 42);
+    assert.equal(Orbit64V2.decode(five).TAG, "Ok");
     assert.equal(Orbit64V2.decode("A".repeat(43)).TAG, "Error");
   });
 });

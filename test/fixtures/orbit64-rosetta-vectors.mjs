@@ -1,12 +1,13 @@
-// Verbatim compatibility vectors from flix-orbit64/FORMAT.md.  Keep wire
-// literals here—not beside encoder logic—so tests cannot accidentally derive
-// their expectations from Cube Rosetta's own rank/frame implementation.
+// Compatibility vectors. Sizes 2, 3 and 4 are the framed strings from
+// flix-orbit64/FORMAT.md. The 5×5 row is the color framed V2 token of the
+// same cube that file wrote as a 43-character token. Keep the wire literals
+// here, not beside the encoder.
 
 export const publishedStateVectors = [
   [2, "EJ6kr", "LFLD BLRD BLBU RFRR UUDU DFFB"],
   [3, "AAAAAAAACC-Y", "UUUUURUUU RURBRLRDR FFFLFRFFF DDDLDRDDD LLLFLFLDL BBBBBRBBB"],
   [4, "BJStkD4cayBhsWj6eHgDZLTP1th", "DLLDLLDLBFLFLRBR DRDLFBRLUURUUDDU FUUFLDFDRBUFURRL LBDFFFDFFFBRFBFR RDDDBLUUBURBRULB BFBBUDRURBLLBRDU"],
-  [5, "AQshP-X3WpOUAtv878ZKcZyT5P3So75Lb-WOh2gDJ2w", "DBRFRFUBLDDBUFFURBDDFUUDL BLDBFULULLLRRUURRDFDRLLFD LFLRURFURRFFFFBUBLUFRLUBU BDBRFDFRUULRDFDULLDDRBRFL LDBFUUFDUFRLLURBRDDBBRFRD DLDUFBBBBLFRBDUBDLBLBLBRU"],
+  [5, "TMnmn7kfLHDZWoY7HKmgU1a0S-BcPffcGWOh2gDJ2w", "DBRFRFUBLDDBUFFURBDDFUUDL BLDBFULULLLRRUURRDFDRLLFD LFLRURFURRFFFFBUBLUFRLUBU BDBRFDFRUULRDFDULLDDRBRFL LDBFUUFDUFRLLURBRDDBBRFRD DLDUFBBBBLFRBDUBDLBLBLBRU"],
 ];
 
 // FORMAT.md: frame rank is the least-significant factor. For the solved 3×3
