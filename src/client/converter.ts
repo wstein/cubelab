@@ -44,7 +44,7 @@ import {looksLikeAcubeState, parseAcubeState} from "./acube-state";
 import {countAcubeCompletions, materializeAcubeConstraint, parseAcubeConstraint, renderAcubeState} from "./acube-engine";
 import {looksLikeSseState, parseSseState, renderSseState} from "./sse-state";
 import {dialectForAlgorithmInput} from "./notation-dialect";
-import {invalidOrbit64Token, readAmbiguousOrbit64} from "./orbit64Setup";
+import {invalidOrbit64Token, orbit64V2Token, readAmbiguousOrbit64} from "./orbit64Setup";
 import {looksLikeLargeCubeState, parseLargeCubeState, renderLargeCubeState} from "./large-cube-state";
 import {looksLikeJaapCycleState, parseJaapCycleState, renderJaapCycleState} from "./jaap-cycle-state";
 import {
@@ -2399,14 +2399,17 @@ if (root) {
   };
 
   const parseState = (inputValue: string): Result<RecognizedInput> => {
-    const compact = inputValue.trim();
+    const labeled = orbit64V2Token(inputValue);
+    if (labeled === "") return {TAG: "Error", _0: invalidOrbit64Token};
+    const compact = (labeled ?? inputValue).trim();
     if (compact === "") {
       return recognize(StateTypes.solved(size) as Result<CubeState>, "Solved default");
     }
+    const forceToken = forceOrbit64.checked || labeled !== null;
     const readOrbit = (force: boolean) =>
       readAmbiguousOrbit64(
         compact,
-        inputValue,
+        labeled ?? inputValue,
         Orbit64State.widths[size],
         force,
         parseAlgorithm,
@@ -2417,7 +2420,7 @@ if (root) {
             : {TAG: "Error", _0: Orbit64State.describeError(orbit._0)};
         },
       );
-    if (forceOrbit64.checked) {
+    if (forceToken) {
       return readOrbit(true) ?? {TAG: "Error", _0: invalidOrbit64Token};
     }
     if ((size === 4 || size === 5) && looksLikeLargeCubeState(compact)) {
@@ -6192,6 +6195,7 @@ if (root) {
       || notationDialect !== state.notationDialect
       || cubeStyle !== state.cubeStyle
       || input.value !== state.input
+      || forceOrbit64.checked !== state.forceOrbit64
       || movesInput.value !== state.moves
       || schemeSelect.value !== state.scheme
       || customScheme.value !== state.customScheme;
@@ -6200,6 +6204,7 @@ if (root) {
       || lowercaseMode !== state.lowercaseMode
       || notationDialect !== state.notationDialect
       || input.value !== state.input
+      || forceOrbit64.checked !== state.forceOrbit64
       || schemeSelect.value !== state.scheme
       || customScheme.value !== state.customScheme;
     size = state.size;
@@ -6215,6 +6220,7 @@ if (root) {
     activeTab = state.activeTab;
     academyMethod = state.academyMethod;
     if (input.value !== state.input) input.value = state.input;
+    if (forceOrbit64.checked !== state.forceOrbit64) forceOrbit64.checked = state.forceOrbit64;
     if (movesInput.value !== state.moves) movesInput.value = state.moves;
     if (schemeSelect.value !== state.scheme) schemeSelect.value = state.scheme;
     root.dataset.colourScheme = state.scheme;
@@ -6637,6 +6643,7 @@ if (root) {
     store.patch({note: noteInput.value});
   });
   forceOrbit64.addEventListener("change", () => {
+    store.patch({forceOrbit64: forceOrbit64.checked});
     scheduleUpdate();
   });
   input.addEventListener("input", () => {
@@ -6650,7 +6657,11 @@ if (root) {
     academyRequestGuard.invalidate();
     academySolveBusy = false;
     resetTwoPhaseRefinement();
-    store.patch({input: input.value});
+    const labeledToken = orbit64V2Token(input.value);
+    store.patch({
+      input: input.value,
+      ...(labeledToken !== null ? {forceOrbit64: true} : {}),
+    });
     scheduleUpdate();
   });
   setupCanonicalise.addEventListener("click", () => {
