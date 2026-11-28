@@ -1,12 +1,16 @@
 type Tagged<T> = {TAG: "Ok"; _0: T} | {TAG: "Error"; _0: unknown};
 
+/** Shown when an explicit Orbit64 choice is not a V2 token of the selected size. */
+export const invalidOrbit64Token = "Invalid Orbit64 token for the selected cube size.";
+
 /**
  * A setup whose length is a V2 color width.
  *
  * Automatic mode keeps the text when it is a valid algorithm, so a padded
- * turn such as R followed by zeros and 2 stays that turn. Selecting Orbit64
- * reads the same text as a token.
- * Returns null when the text is not a token candidate.
+ * turn such as R followed by zeros and 2 stays that turn. It returns null
+ * when the text is not a token candidate, and the other readers continue.
+ * Selecting Orbit64 reads the text only as a token: a wrong length or a
+ * character outside the token alphabet is an error.
  */
 export const readAmbiguousOrbit64 = <T>(
   compact: string,
@@ -17,7 +21,9 @@ export const readAmbiguousOrbit64 = <T>(
   decodeToken: (token: string) => Tagged<T>,
 ): Tagged<T> | null => {
   const tokenText = /^[A-Za-z0-9_-]+$/.test(compact);
-  if (!(tokenText && width === compact.length)) return null;
+  if (!(tokenText && width === compact.length)) {
+    return forceOrbit64 ? {TAG: "Error", _0: invalidOrbit64Token} : null;
+  }
   if (!forceOrbit64) {
     const algorithm = parseAlgorithm(inputValue);
     if (algorithm.TAG === "Ok") return algorithm;

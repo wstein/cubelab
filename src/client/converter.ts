@@ -44,7 +44,7 @@ import {looksLikeAcubeState, parseAcubeState} from "./acube-state";
 import {countAcubeCompletions, materializeAcubeConstraint, parseAcubeConstraint, renderAcubeState} from "./acube-engine";
 import {looksLikeSseState, parseSseState, renderSseState} from "./sse-state";
 import {dialectForAlgorithmInput} from "./notation-dialect";
-import {readAmbiguousOrbit64} from "./orbit64Setup";
+import {invalidOrbit64Token, readAmbiguousOrbit64} from "./orbit64Setup";
 import {looksLikeLargeCubeState, parseLargeCubeState, renderLargeCubeState} from "./large-cube-state";
 import {looksLikeJaapCycleState, parseJaapCycleState, renderJaapCycleState} from "./jaap-cycle-state";
 import {
@@ -2403,6 +2403,23 @@ if (root) {
     if (compact === "") {
       return recognize(StateTypes.solved(size) as Result<CubeState>, "Solved default");
     }
+    const readOrbit = (force: boolean) =>
+      readAmbiguousOrbit64(
+        compact,
+        inputValue,
+        Orbit64State.widths[size],
+        force,
+        parseAlgorithm,
+        (token) => {
+          const orbit = Orbit64State.decodeState(token) as Result<CubeState, unknown>;
+          return orbit.TAG === "Ok"
+            ? {TAG: "Ok", _0: {state: orbit._0, label: "Orbit64"}}
+            : {TAG: "Error", _0: Orbit64State.describeError(orbit._0)};
+        },
+      );
+    if (forceOrbit64.checked) {
+      return readOrbit(true) ?? {TAG: "Error", _0: invalidOrbit64Token};
+    }
     if ((size === 4 || size === 5) && looksLikeLargeCubeState(compact)) {
       const large = parseLargeCubeState(compact, size);
       return large.TAG === "Ok"
@@ -2442,19 +2459,7 @@ if (root) {
         : " · marked-centre orientation omitted";
       return {TAG: "Ok", _0: {state: sse._0.state, label: `SSE cubie state${suffix}`}};
     }
-    const orbitChoice = readAmbiguousOrbit64(
-      compact,
-      inputValue,
-      Orbit64State.widths[size],
-      forceOrbit64.checked,
-      parseAlgorithm,
-      (token) => {
-        const orbit = Orbit64State.decodeState(token) as Result<CubeState, unknown>;
-        return orbit.TAG === "Ok"
-          ? {TAG: "Ok", _0: {state: orbit._0, label: "Orbit64"}}
-          : {TAG: "Error", _0: Orbit64State.describeError(orbit._0)};
-      },
-    );
+    const orbitChoice = readOrbit(false);
     if (orbitChoice !== null) return orbitChoice;
     if (inputValue.includes("\n")) {
       const net = inputValue.trimEnd();

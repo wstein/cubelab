@@ -55,3 +55,12 @@ test("a V2 token that is not a move stays a token in automatic mode", () => {
 test("a different length is left for the other readers", () => {
   assert.equal(readAmbiguousOrbit64("R2", "R2", 42, false, parseAlgorithm, decodeToken), null);
 });
+
+test("an explicit Orbit64 choice rejects R2 on a 5×5", () => {
+  const read = readAmbiguousOrbit64("R2", "R2", 42, true, parseAlgorithm, decodeToken);
+  assert.equal(read.TAG, "Error");
+  assert.equal(read._0, "Invalid Orbit64 token for the selected cube size.");
+  const plain = parseAlgorithm("R2");
+  assert.equal(plain.TAG, "Ok");
+  assert.equal(plain._0.label, "Algorithm");
+});
