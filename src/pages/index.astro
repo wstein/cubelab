@@ -367,9 +367,15 @@ const cards: Array<{
               Leave Moves empty to inspect Setup alone. Macro definitions in Moves are lazily expanded into
               the regular tape only when they contain at most 500 moves; use the
               Hamilton streaming player for longer programs. Lowercase moves use
-              modern SiGN wide turns by default; ambiguous plaintext such as R2'
-              requires Ruwix suffix mode.
+              modern SiGN wide turns by default;               ambiguous plaintext such as R2'
+              requires Ruwix suffix mode. A setup whose length matches an
+              Orbit64 token is read as moves when those letters are a valid
+              algorithm. Turn on the option below to import that text as a token.
             </p>
+            <label class="force-orbit64">
+              <input type="checkbox" data-force-orbit64 />
+              Read this setup as an Orbit64 token
+            </label>
             <label class="note-input-label" for="cube-note"
               >Note <span class="note-input-hint">(optional, shared in the link)</span></label
             >
