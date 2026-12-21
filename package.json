@@ -41,12 +41,12 @@
     "smartcube-web-bluetooth": "git+https://github.com/wstein/smartcube-web-bluetooth.git#fd5da70"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@rollup/plugin-typescript": "12.3.1",
+    "@playwright/test": "^1.66.0",
+    "@rollup/plugin-typescript": "12.4.0",
     "@types/aes-js": "3.1.4",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "rescript-vitest": "3.0.1",
-    "rollup": "4.70.0",
+    "rollup": "4.71.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
